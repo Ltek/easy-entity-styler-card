@@ -10,7 +10,7 @@
 //   Entity Tables with rule-based color / icons / sorting
 //    ... all in a super easy to use Visual Editor — YAML optional, never required
 //
-// Version: v2026.11.27.275
+// Version: v2026.11.30.276
 //
 // Author:  LTek
 // Card:    https://github.com/Ltek/easy-entity-styler-card
@@ -23,7 +23,7 @@ function debugLog(...args) {
   if (DEBUG) console.log('[easy-entity-styler-card]', ...args);
 }
 
-const BUILD_NUMBER = 'v2026.11.27.275';
+const BUILD_NUMBER = 'v2026.11.30.276';
 
 const DOMAIN_ICONS = {
   switch: 'mdi:toggle-switch-outline',
@@ -1777,7 +1777,7 @@ function _migrateLegacyFrameLibrary(hass, scope, st, onChange) {
 // callback (the `subscribed` guard returns early afterwards), so whichever consumer — card or editor —
 // registered second was never told the library changed. Symptom: editing a style did not refresh the
 // card beside it. Tolerates a missing set so any call site is safe.
-// v2026.11.27.275: _LIB_REV counts library updates, so a card taken off the page (and therefore
+// v2026.11.30.276: _LIB_REV counts library updates, so a card taken off the page (and therefore
 // no longer listening) can tell on its return whether it missed one.
 let _LIB_REV = 0;
 function _notifyLibListeners(st) {
@@ -3748,7 +3748,7 @@ function dividerLineHtml(section, cfg) {
 // Main Card
 // ============================================================================
 
-// v2026.11.27.275: card-level links to one section.
+// v2026.11.30.276: card-level links to one section.
 //   card_count_section       -> the card title shows that section's live count ("Title - 3")
 //   card_expand_when_section -> a collapsible card opens when that section has entities
 //   card_expand_mode         -> 'load' (default): decided when the card renders, a manual collapse
@@ -3789,7 +3789,7 @@ function normalizeCardActive(a) {
 }
 // The spreads above copy the raw keys through `...config`; drop anything cardSectionLinkKeys
 // declined (blank ids, a mode without a section, the default mode).
-// v2026.11.27.275: a collapsible card can open its body in a POP-UP instead of expanding in place
+// v2026.11.30.276: a collapsible card can open its body in a POP-UP instead of expanding in place
 // (a card near the bottom of the screen otherwise expands off it).
 //   card_open_mode: 'popup'             absent = expand in place (unchanged behaviour)
 //   card_popup_trigger: 'icon'          absent = tapping the header opens it; 'icon' = a header
@@ -3822,7 +3822,7 @@ function cardPopupKeys(c) {
   const blur = int(c.card_popup_blur, 0, 30); if (blur !== null) out.card_popup_blur = blur;
   return out;
 }
-// v2026.11.27.275: per-SECTION pop-up. A collapsible section with its title row shown can open
+// v2026.11.30.276: per-SECTION pop-up. A collapsible section with its title row shown can open
 // its body in a pop-up from its own header, instead of expanding in place. Same options as the
 // card-level pop-up, prefixed `popup_` on the section:
 //   open_mode: 'popup' · popup_size: small|large|full · popup_title: false ·
@@ -3842,7 +3842,7 @@ function sectionPopupKeys(s) {
   const blur = int(s.popup_blur, 0, 30); if (blur !== null) out.popup_blur = blur;
   return out;
 }
-// v2026.11.27.275: card title bar spacing + chevron look (EES-FEATURE-GAPS items 1 and 4).
+// v2026.11.30.276: card title bar spacing + chevron look (EES-FEATURE-GAPS items 1 and 4).
 //   card_title_pad_v / card_title_pad_left / card_title_pad_right   px; absent = 0 / 22 / 16 (v275)
 //   card_title_icon_gap                                             px; absent = 14 (v275)
 //   card_title_height                                               px; absent = 60 (v275)
@@ -3873,7 +3873,7 @@ function cardTitleBarKeys(c) {
   if (typeof c.card_chevron_color === 'string' && c.card_chevron_color.trim()) out.card_chevron_color = c.card_chevron_color.trim();
   return out;
 }
-// v2026.11.27.275 (EES-FEATURE-GAPS 3b): text on the RIGHT of a header, for the card title and
+// v2026.11.30.276 (EES-FEATURE-GAPS 3b): text on the RIGHT of a header, for the card title and
 // every section header alike. Same four keys at both levels (card ones prefixed `card_`):
 //   title_right        template; {entity:ID} = HA-formatted state ("1.84 kW"),
 //                      {entity:ID:attr} = HA-formatted attribute, {entity:ID:raw} = the bare state
@@ -3895,7 +3895,7 @@ function titleRightKeys(c, prefix = '') {
   const sz = optPx(c[k('title_right_size')], 48); if (sz !== null && sz >= 6) out[k('title_right_size')] = sz;
   return out;
 }
-// v2026.11.27.275 (EES-FEATURE-GAPS item 9, Option A): any card as the card's title bar, like
+// v2026.11.30.276 (EES-FEATURE-GAPS item 9, Option A): any card as the card's title bar, like
 // expander-card's `title-card`.
 //   card_header_card: { type: …, … }   that card's own config, verbatim
 //   card_header_card_tap: 'card'        taps go to the header card (its own tap/hold actions run);
@@ -3913,7 +3913,7 @@ function stripCardHeaderCardKeys(m) {
   ['card_header_card', 'card_header_card_tap'].forEach(k => { if (!(k in keep)) delete m[k]; else m[k] = keep[k]; });
   return m;
 }
-// v2026.11.27.275 (EES-FEATURE-GAPS 9.3 / 9.5), same keys on the card (prefix card_) and sections:
+// v2026.11.30.276 (EES-FEATURE-GAPS 9.3 / 9.5), same keys on the card (prefix card_) and sections:
 //   title_suffix (template), title_suffix_color, title_suffix_size  — a smaller part right after
 //       the title ("Living Room TV  - Plex"); a rule's set_title_suffix replaces it
 //   title_right2 (template), title_right2_color, title_right2_size  — a second right-side line,
@@ -3937,14 +3937,14 @@ function stripTitleExtraKeys(m, prefix = '') {
   TITLE_EXTRA_KEYS.map(n => prefix + n).forEach(k => { if (!(k in keep)) delete m[k]; else m[k] = keep[k]; });
   return m;
 }
-// v2026.11.27.275 (EES-FEATURE-GAPS 9.6 / 9.7), on the card title:
+// v2026.11.30.276 (EES-FEATURE-GAPS 9.6 / 9.7), on the card title:
 //   title_icon_source: entity_picture   draw an entity's picture instead of the mdi icon
 //   title_icon_entity                   whose picture (image.*, person.*, camera.* …)
 //   title_icon_ring / _ring_color       a ring around the picture (px; colour; a rule's
 //                                       set_icon_ring_color overrides the colour)
 //   title_icon_square: true             keep the picture square (default: a circle)
 //   card_title_buttons: [{ icon, entity, color, active_color, active_when, tap_action,
-//                          hold_action, hold_time }]   icons on the right of the title bar with
+//                          hold_action, hold_time, active_hold_time }]   icons on the right of the title bar with
 //                          their own actions; a tap / hold on them never opens or closes the card
 function cardTitleIconKeys(c) {
   c = c || {};
@@ -3965,6 +3965,8 @@ function cardTitleIconKeys(c) {
       if (b.active_when && typeof b.active_when === 'object') o.active_when = normalizeCondition(b.active_when);
       ['tap_action', 'hold_action'].forEach(k => { if (b[k] && typeof b[k] === 'object' && b[k].action && b[k].action !== 'none') o[k] = normalizeAction(b[k], 'none'); });
       const ht = optNumber(b.hold_time); if (ht !== null && ht !== 500) o.hold_time = Math.max(200, Math.min(3000, Math.round(ht)));
+      // v276: the hold time while the button is active (active_when), e.g. 1.5 s to turn on, 3 s to turn off
+      const aht = optNumber(b.active_hold_time); if (aht !== null) o.active_hold_time = Math.max(200, Math.min(3000, Math.round(aht)));
       return o;
     });
     if (btns.length) out.card_title_buttons = btns;
@@ -3982,7 +3984,7 @@ function stripTitleRightKeys(m, prefix = '') {
   TITLE_RIGHT_KEYS.map(n => prefix + n).forEach(k => { if (!(k in keep)) delete m[k]; else m[k] = keep[k]; });
   return m;
 }
-// ---- v2026.11.27.275: header template engine (EES-FEATURE-GAPS 9.1) --------------------------
+// ---- v2026.11.30.276: header template engine (EES-FEATURE-GAPS 9.1) --------------------------
 // One small, FIXED token language for every header text: card title, section names, right-side
 // text and the rules' set_right / set_title. No conditionals: those belong in Header Rules.
 //   {entity:ID}            state as HA formats it ("1.84 kW")
@@ -6317,9 +6319,12 @@ class SEEDCard extends HTMLElement {
     return `<img class="ees-title-pic" alt="" src="${escapeHtml(url)}" style="${this._titlePicStyle(cts)}" />`;
   }
   // v249: title-bar buttons
-  _titleButtonColor(b) {
+  _titleButtonActive(b) {
     const st = b.entity && this._hass ? this._hass.states[b.entity] : null;
-    const active = st && (b.active_when ? evalCondition(b.entity, b.active_when, this._hass) : evalCondition(b.entity, { op: 'truthy' }, this._hass));
+    return !!(st && (b.active_when ? evalCondition(b.entity, b.active_when, this._hass) : evalCondition(b.entity, { op: 'truthy' }, this._hass)));
+  }
+  _titleButtonColor(b) {
+    const active = this._titleButtonActive(b);
     return active ? (b.active_color || 'var(--state-active-color, #fdd835)') : (b.color || 'var(--seed-c-secondary)');
   }
   _titleButtonsHtml() {
@@ -6334,7 +6339,7 @@ class SEEDCard extends HTMLElement {
       const stop = (e) => { e.preventDefault(); e.stopPropagation(); };
       el.addEventListener('pointerdown', (e) => {
         e.stopPropagation(); held = false;
-        if (b.hold_action) timer = setTimeout(() => { held = true; timer = null; this._performAction(b.hold_action, b.entity); }, b.hold_time || 500);
+        if (b.hold_action) timer = setTimeout(() => { held = true; timer = null; this._performAction(b.hold_action, b.entity); }, (this._titleButtonActive(b) && b.active_hold_time ? b.active_hold_time : b.hold_time) || 500);
       });
       const cancel = () => { if (timer) { clearTimeout(timer); timer = null; } };
       el.addEventListener('pointerup', cancel);

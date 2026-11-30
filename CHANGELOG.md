@@ -5,6 +5,13 @@ resets. Newest first.
 
 ---
 
+## v2026.11.30.276
+
+- **Title-bar buttons: `active_hold_time`.** A button's `hold_time` is how long to hold it; with
+  `active_hold_time` it can take a different time while it is active (`active_when`), for example 1.5 s to turn
+  a room on and 3 s to turn it off. The state is read when the press starts. Same limits as `hold_time`
+  (200 to 3000 ms).
+
 ## v2026.11.27.275
 
 - **New title bar spacing defaults** (taken from the Play Room TV card). A collapsible card's title
