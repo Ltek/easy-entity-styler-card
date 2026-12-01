@@ -16,7 +16,7 @@ Version history: [CHANGELOG.md](CHANGELOG.md)
 
 ## Cards it can replace
 
-One Easy Entity Styler card can do the job of several community cards, set up entirely in the visual editor.
+One Easy Entity Styler card to rule them all ;-) ... this card quickl and easily (without yaml) does the job of several legacy community cards, entirely in the visual editor (never need yaml)
 
 - **expander-card** (collapsible sections and cards): built-in collapse for the whole card or for each section. It can start open or closed, open on its own when something needs attention, or open as a pop-up.
 - **button-card**, used for headers and title bars (titles, icons and colours that change with entity states): header rules, live title text (entity values, counts, "time ago"), status text on the right, entity pictures as icons, and tap / hold buttons in the title bar.
@@ -24,8 +24,7 @@ One Easy Entity Styler card can do the job of several community cards, set up en
 - **mod-card / stack-in-card**, used as wrappers (several cards inside one frame without double borders): an Embed Card section holds any cards and clears their own backgrounds, so they read as one card.
 - **html-template-card or markdown tables fed by template sensors** (status tables, such as every leak sensor with its last update): native tables with columns, icons, colour rules, sorting and live filters.
 - **auto-entities**, used for simple lists (every entity that matches some rules): rule sets that filter by domain, device class, label, area, integration, state and more.
-
-It can also remove **template sensors** that only existed to feed a card, such as counts ("3 doors open"), HTML tables, or "last changed" text. The card works these out itself.
+- **template sensors** that only existed to feed a card, such as counts ("3 doors open"), HTML tables, or "last changed" text. The card works these out itself.
 
 ---
 
@@ -130,18 +129,9 @@ Named, reusable, state-driven header styling. A rule set is an ordered list of r
 
 ## Installation
 
-**Via HACS (recommended)** — click the badge at the top of this page, or add
+**Via HACS / Marketplace** — click the badge at the top of this page, or add
 `Ltek/easy-entity-styler-card` as a custom repository with category **Dashboard**,
 then install and hard-refresh.
-
-**Manually:**
-
-1. Create the folder `\config\www\community\easy-entity-styler-card`.
-2. Download [`easy-entity-styler-card.js`](https://github.com/Ltek/easy-entity-styler-card) and place it in that folder.
-3. Add it as a Dashboard resource:
-   - **Settings → Dashboards → ⋮ → Resources → Add Resource**
-   - URL: `/local/community/easy-entity-styler-card/easy-entity-styler-card.js`  ·  Type: **JavaScript Module**
-4. Clear your browser cache and hard-refresh.
 
 ---
 
