@@ -14,6 +14,21 @@ Version history: [CHANGELOG.md](CHANGELOG.md)
 
 ---
 
+## Cards it can replace
+
+One Easy Entity Styler card can do the job of several community cards, set up entirely in the visual editor.
+
+- **expander-card** (collapsible sections and cards): built-in collapse for the whole card or for each section. It can start open or closed, open on its own when something needs attention, or open as a pop-up.
+- **button-card**, used for headers and title bars (titles, icons and colours that change with entity states): header rules, live title text (entity values, counts, "time ago"), status text on the right, entity pictures as icons, and tap / hold buttons in the title bar.
+- **card-mod**, used for card styling (borders, glows, shadows, backgrounds, rounded corners, edge lines): reusable Frame Styles in a shared library, with conditions such as "glow while a door is open", plus your Home Assistant theme's card look built in.
+- **mod-card / stack-in-card**, used as wrappers (several cards inside one frame without double borders): an Embed Card section holds any cards and clears their own backgrounds, so they read as one card.
+- **html-template-card or markdown tables fed by template sensors** (status tables, such as every leak sensor with its last update): native tables with columns, icons, colour rules, sorting and live filters.
+- **auto-entities**, used for simple lists (every entity that matches some rules): rule sets that filter by domain, device class, label, area, integration, state and more.
+
+It can also remove **template sensors** that only existed to feed a card, such as counts ("3 doors open"), HTML tables, or "last changed" text. The card works these out itself.
+
+---
+
 ## Options at a glance
 
 Every option below is fully point-and-click in the visual editor.
@@ -62,7 +77,7 @@ Every option below is fully point-and-click in the visual editor.
 - **Entity name cleaner** — strip repeated text (e.g. "Living Room") card-wide or per section.
 - **Theme color or your own color, everywhere** — every color option is one control with four choices: **Default** (inherit), **Theme color** (a named theme variable, so the color follows your theme), **Custom color** (swatch), or **Custom CSS…** (any CSS color).
 - **Native entity icons** — a section can show each entity's own HA icon, with icon rules still overriding it per state.
-- **Light when closed** — a collapsed card (or a pop-up card that isn't open) builds its embedded cards the first time it opens, like expander-card, and keeps them after that. Tick *Build embedded cards while closed* (`card_preload_children: true`) to build them straight away.
+- **Light when closed** — a collapsed card (or a pop-up card that isn't open) builds its embedded cards the first time it opens, like expander-card, and keeps them after that. Tick *Build embedded cards while closed* to build them straight away.
 - **Frame Styles** and **Header Rules** — see **Libraries** below.
 
 ### Interaction
@@ -82,31 +97,11 @@ Both this card and the **Color Light & Scene Manager** card share the same two s
 ### Frame Styles
 Named, reusable frame bundles — borders, glow, shadow, background, and per-side edge lines. Each style is **sparse** (it stores only the properties you set), so you can layer an ordered list on a section or the whole card and the last one wins per property. Styles can be **conditional** — applied only when an entity is in a given state, or when a section currently has / has no visible entities.
 
-A card with **no Frame Style** uses your theme's card look (`ha-card-background`, `ha-card-border-*`, `ha-card-box-shadow`), like HA's own cards, until you add one. Untick *No Frame Style: use the theme's card style* (`card_theme_style: false`) for no frame at all.
+A card with **no Frame Style** uses your theme's card look (`ha-card-background`, `ha-card-border-*`, `ha-card-box-shadow`), like HA's own cards, until you add one. Untick *No Frame Style: use the theme's card style* for no frame at all.
 
-To keep the theme's look **and** add effects on top, put the built-in **Theme card** layer first in the card's Frame Styles. It draws the theme's card background, border, corners and shadow from the theme itself (live: switching or editing the theme updates the card). The styles after it change only the parts they set, and their glow and shadow are added to the theme's shadow:
-
-```yaml
-card_frame:
-  presets:
-    - theme:card              # your HA theme's card look
-    - lib:active_shadow_color # e.g. a shadow that shows When Active
-```
+To keep the theme's look **and** add effects on top, put the built-in **Theme card** layer first in the card's Frame Styles. It draws the theme's card background, border, corners and shadow from the theme itself (live: switching or editing the theme updates the card). The styles after it change only the parts they set, and their glow and shadow are added to the theme's shadow. For example: **Theme card** first, then a style whose shadow shows only *When Active*.
 
 Each of a style's **glow, shadow, border, background and edges** has its own visibility: **Show when** or **Hide when**, **any of** or **all of** the ticked boxes **Always**, **When Active** (the style's condition holds), **When Expanded** and **When Collapsed**. Glow and shadow have a **Regular** and an **Active strength** (×1–×3 of regular). A background can be see-through (**Opacity**). A part with no visibility set follows the condition, as before.
-
-```yaml
-glow:
-  color: '#2196F3'
-  intensity: 1                 # regular strength
-  show: { expanded: true, active: true, active_boost: 1.6 }   # active strength = 1.6 × regular
-border:
-  color: '#2196F3'
-  show: { mode: hide, collapsed: true }                      # border only while open
-background:
-  mode: theme
-  opacity: 0.6
-```
 
 While you edit a shared style, the card preview in HA's editor shows your unsaved changes. Switch it between **Saved** and **Edited** next to Save / Discard. Other cards keep the saved style until you press Save. The eye icon on any style (**Try on this card**) shows it on the card preview, even if the card doesn't use it, without changing the card.
 
@@ -115,12 +110,6 @@ While you edit a shared style, the card preview in HA's editor shows your unsave
 A style part can show **When Active**, and glow and shadow can be stronger while Active. What "Active" means is set in one of two places:
 
 1. **On the card** (Card Appearance → Card Frame → *Card is Active when*). Use this most of the time: it says what *this card* is about. For example, a Shades card is Active while its section counts an open shade, and an Entries card while a door is open or a lock is unlocked. It can be a section's count, any or all of a list of entities, or a Rule Set count. Every style on the card (card frame and section frames) that has no condition of its own follows it, so one shared library style works on all your cards, each with its own meaning.
-
-   ```yaml
-   card_active:
-     kind: section        # or: entities (entities, match, when) / rule_set (ref, when)
-     section: sec_shades
-   ```
 
 2. **On the Frame Style** (its *Active Condition* group, *Own condition*). Use this when the trigger is about the house, not the card:
    - **Whole-house signals:** a "Leak Alert" style that turns any card's border red while any leak sensor is wet, or an "Alarm Armed" or "Away" style. You define the trigger once and add the style to the cards that should react.
@@ -156,30 +145,11 @@ then install and hard-refresh.
 
 ---
 
-## Example configs
-
-Ready-to-use card YAML you can paste straight into the Dashboard's raw editor,
-in [`examples/`](examples):
-
-| File | What it shows |
-|---|---|
-| [`ees-shades-table.yaml`](examples/ees-shades-table.yaml) | Entity Table: shade position, icon rules, "last changed" + clock columns, rule-based sorting and colors, zero-value blanking |
-| [`ees-network-sections.yaml`](examples/ees-network-sections.yaml) | Four dynamic sections driven entirely by rule sets (router, per-device internet blocking, AdGuard) |
-| [`garage-climate-card.yaml`](examples/garage-climate-card.yaml) | Climate readouts with gradient coloring, plus matched-entity columns (temperature rows pulling in their paired humidity sensors) |
-| [`window-tracker-card.yaml`](examples/window-tracker-card.yaml) | Array-attribute table — one row per element of a tracker sensor's list |
-| [`ees-lights-on-card.yaml`](examples/ees-lights-on-card.yaml) | **Replaces a 4-card stack + 2 template sensors** — the *Lights On* table rebuilt as one card. The Jinja include/exclude logic (RGB labels, area, name/id keywords) became a rule set, the 120-minute recency window and grey decay colors became config, and the count + empty-hiding replaced the `conditional` wrapper and its counter sensor. No `html-template-card`, `button-card`, `expander-card`, `mod-card`, or `card_mod`. |
-| [`entity-button-sections.yaml`](examples/entity-button-sections.yaml) | **Replaces an `expander-card` + `button-card` + `html-template-card` stack** — the *Open Entries* summary and its recent-entries table become one native table (four rule sets union open doors / windows / garage / unlocked locks), with a live count, an "All Entries Secure" zero state, and a state-driven security/shield icon. The two interactive lock tiles keep their exact per-state lock/unlock behaviour by riding verbatim in a `type: cards` section. |
-| [`ees-bypass.yaml`](examples/ees-bypass.yaml) | Active / Inactive bypass toggles as two chip-only sections, split by an `on`/`off` entity rule, each hiding when empty; conditional card glow driven by the Active section having entities; the collapsed card opens on load when anything is bypassed and its title shows the live Active count ("Alert Bypasses - 2") |
-| [`open-entries-recent.yaml`](examples/open-entries-recent.yaml) | A **Group** that mirrors its table's header (`header_from`): lock tiles in a `type: cards` section, a divider, and an *Open Entries* table fed by eight rule sets (open / recently closed doors, windows, garage doors, unlocked locks) with per-domain header count badges |
-
----
-
 ## Repo layout
 
 ```
 easy-entity-styler-card.js      the card (fixed filename; the version is inside the file)
 hacs.json                       tells HACS which file to install
-examples/                       copy-paste card YAML
 README.md                       this file
 CHANGELOG.md                    version history
 ACTIVITY_TABLE_DESIGN.md        Entity Table subsystem design notes
