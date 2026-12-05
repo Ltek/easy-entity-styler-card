@@ -5,6 +5,11 @@ resets. Newest first.
 
 ---
 
+## v2026.12.05.279
+
+- **Entity Table right indent.** `row_style.indent_right` (editor: *Right indent (px)*, next to
+  *Left indent*) insets a table from the card's right edge, so its last column isn't flush with it.
+
 ## v2026.12.05.278
 
 - **Icons in header right-side text.** `{icon:mdi:name}` or `{icon:mdi:name|#color}` draws an icon in
