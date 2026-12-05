@@ -5,6 +5,13 @@ resets. Newest first.
 
 ---
 
+## v2026.12.05.282
+
+- **Recency window by last updated.** An Entity Table's *Only show rows changed within…* window can be
+  measured from *Last updated* (`window_by: last_updated`) instead of *Last changed*. Last updated
+  also moves on attribute changes, so a table of automations can list the ones that ran recently
+  (their `last_triggered` changes, not their on/off state).
+
 ## v2026.12.05.281
 
 - **Section header right indent.** `title_indent_right` (editor: *Right indent* next to the header
