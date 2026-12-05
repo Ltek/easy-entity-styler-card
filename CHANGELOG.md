@@ -5,6 +5,13 @@ resets. Newest first.
 
 ---
 
+## v2026.12.05.278
+
+- **Icons in header right-side text.** `{icon:mdi:name}` or `{icon:mdi:name|#color}` draws an icon in
+  the right side of a header (line 1 and 2, and a Header Rule's *Right-side text*), e.g.
+  `{count:rs_leak_wet} {icon:mdi:water-alert|#ff4444}` shows "2" and a red water icon. Other texts
+  (titles, suffixes) leave the token out.
+
 ## v2026.12.05.277
 
 - **Section header pictures.** A section header can show an entity's picture (a person, an image
