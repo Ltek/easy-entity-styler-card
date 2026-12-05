@@ -5,6 +5,16 @@ resets. Newest first.
 
 ---
 
+## v2026.12.05.277
+
+- **Section header pictures.** A section header can show an entity's picture (a person, an image
+  entity) on the left of its name, in place of the section icon. Editor: the section's *Header
+  picture* row. Its size is the section's icon size; with no picture on the entity, the icon shows.
+- **Title suffix weight and gap.** The title suffix (card and sections) gets *Weight* (normal to
+  bold) and *Gap before it*, e.g. a bold "home" 16px after a person's name.
+- **Group padding.** A Group's top / bottom member padding (`body_pad_v`) can be set; 0 stacks its
+  members with no extra space below the last one.
+
 ## v2026.11.30.276
 
 - **Title-bar buttons: `active_hold_time`.** A button's `hold_time` is how long to hold it; with

@@ -10,7 +10,7 @@
 //   Entity Tables with rule-based color / icons / sorting
 //    ... all in a super easy to use Visual Editor — YAML optional, never required
 //
-// Version: v2026.11.30.276
+// Version: v2026.12.05.277
 //
 // Author:  LTek
 // Card:    https://github.com/Ltek/easy-entity-styler-card
@@ -23,7 +23,7 @@ function debugLog(...args) {
   if (DEBUG) console.log('[easy-entity-styler-card]', ...args);
 }
 
-const BUILD_NUMBER = 'v2026.11.30.276';
+const BUILD_NUMBER = 'v2026.12.05.277';
 
 const DOMAIN_ICONS = {
   switch: 'mdi:toggle-switch-outline',
@@ -1777,7 +1777,7 @@ function _migrateLegacyFrameLibrary(hass, scope, st, onChange) {
 // callback (the `subscribed` guard returns early afterwards), so whichever consumer — card or editor —
 // registered second was never told the library changed. Symptom: editing a style did not refresh the
 // card beside it. Tolerates a missing set so any call site is safe.
-// v2026.11.30.276: _LIB_REV counts library updates, so a card taken off the page (and therefore
+// v2026.12.05.277: _LIB_REV counts library updates, so a card taken off the page (and therefore
 // no longer listening) can tell on its return whether it missed one.
 let _LIB_REV = 0;
 function _notifyLibListeners(st) {
@@ -2927,10 +2927,13 @@ function normalizeGroupSection(s) {
     ...sectionPopupKeys(s),
     ...titleRightKeys(s),
     ...titleExtraKeys(s),
+    ...sectionPicKeys(s),
     // Vertical gap between the group's stacked MEMBERS (px, pre-scale). 0 is a
     // real value (flush), hence optNumber + emit-only-when-set: an untouched
     // group emits nothing and inherits the historical --seed-gap.
     ...(optNumber(s.card_gap) !== null ? { card_gap: optNumber(s.card_gap) } : {}),
+    // v277: top / bottom padding of the members area (absent = the historical 0 top / 8px bottom)
+    ...(optNumber(s.body_pad_v) !== null ? { body_pad_v: Math.max(0, Math.min(64, optNumber(s.body_pad_v))) } : {}),
     frame: normalizeFrameRef(s.frame),
     ...(s.hidden === true ? { hidden: true } : {}),
     ...((Array.isArray(s.header_rule_refs) && s.header_rule_refs.length)
@@ -2973,6 +2976,7 @@ function normalizeCardsSection(s) {
     ...sectionPopupKeys(s),
     ...titleRightKeys(s),
     ...titleExtraKeys(s),
+    ...sectionPicKeys(s),
     frame: normalizeFrameRef(s.frame),
     // Vertical gap between stacked child cards (px, pre-scale). 0 is a real
     // value (flush stack), hence optNumber + emit-only-when-set.
@@ -3026,6 +3030,7 @@ function normalizeSection(s) {
     ...sectionPopupKeys(s),
     ...titleRightKeys(s),
     ...titleExtraKeys(s),
+    ...sectionPicKeys(s),
     // Force the section open whenever it has visible entities (only meaningful
     // for a collapsible section). Overrides auto-close while entities show.
     keep_expanded_when_entities: s.keep_expanded_when_entities === true,
@@ -3748,7 +3753,7 @@ function dividerLineHtml(section, cfg) {
 // Main Card
 // ============================================================================
 
-// v2026.11.30.276: card-level links to one section.
+// v2026.12.05.277: card-level links to one section.
 //   card_count_section       -> the card title shows that section's live count ("Title - 3")
 //   card_expand_when_section -> a collapsible card opens when that section has entities
 //   card_expand_mode         -> 'load' (default): decided when the card renders, a manual collapse
@@ -3789,7 +3794,7 @@ function normalizeCardActive(a) {
 }
 // The spreads above copy the raw keys through `...config`; drop anything cardSectionLinkKeys
 // declined (blank ids, a mode without a section, the default mode).
-// v2026.11.30.276: a collapsible card can open its body in a POP-UP instead of expanding in place
+// v2026.12.05.277: a collapsible card can open its body in a POP-UP instead of expanding in place
 // (a card near the bottom of the screen otherwise expands off it).
 //   card_open_mode: 'popup'             absent = expand in place (unchanged behaviour)
 //   card_popup_trigger: 'icon'          absent = tapping the header opens it; 'icon' = a header
@@ -3822,7 +3827,7 @@ function cardPopupKeys(c) {
   const blur = int(c.card_popup_blur, 0, 30); if (blur !== null) out.card_popup_blur = blur;
   return out;
 }
-// v2026.11.30.276: per-SECTION pop-up. A collapsible section with its title row shown can open
+// v2026.12.05.277: per-SECTION pop-up. A collapsible section with its title row shown can open
 // its body in a pop-up from its own header, instead of expanding in place. Same options as the
 // card-level pop-up, prefixed `popup_` on the section:
 //   open_mode: 'popup' · popup_size: small|large|full · popup_title: false ·
@@ -3842,7 +3847,7 @@ function sectionPopupKeys(s) {
   const blur = int(s.popup_blur, 0, 30); if (blur !== null) out.popup_blur = blur;
   return out;
 }
-// v2026.11.30.276: card title bar spacing + chevron look (EES-FEATURE-GAPS items 1 and 4).
+// v2026.12.05.277: card title bar spacing + chevron look (EES-FEATURE-GAPS items 1 and 4).
 //   card_title_pad_v / card_title_pad_left / card_title_pad_right   px; absent = 0 / 22 / 16 (v275)
 //   card_title_icon_gap                                             px; absent = 14 (v275)
 //   card_title_height                                               px; absent = 60 (v275)
@@ -3873,7 +3878,7 @@ function cardTitleBarKeys(c) {
   if (typeof c.card_chevron_color === 'string' && c.card_chevron_color.trim()) out.card_chevron_color = c.card_chevron_color.trim();
   return out;
 }
-// v2026.11.30.276 (EES-FEATURE-GAPS 3b): text on the RIGHT of a header, for the card title and
+// v2026.12.05.277 (EES-FEATURE-GAPS 3b): text on the RIGHT of a header, for the card title and
 // every section header alike. Same four keys at both levels (card ones prefixed `card_`):
 //   title_right        template; {entity:ID} = HA-formatted state ("1.84 kW"),
 //                      {entity:ID:attr} = HA-formatted attribute, {entity:ID:raw} = the bare state
@@ -3895,7 +3900,7 @@ function titleRightKeys(c, prefix = '') {
   const sz = optPx(c[k('title_right_size')], 48); if (sz !== null && sz >= 6) out[k('title_right_size')] = sz;
   return out;
 }
-// v2026.11.30.276 (EES-FEATURE-GAPS item 9, Option A): any card as the card's title bar, like
+// v2026.12.05.277 (EES-FEATURE-GAPS item 9, Option A): any card as the card's title bar, like
 // expander-card's `title-card`.
 //   card_header_card: { type: …, … }   that card's own config, verbatim
 //   card_header_card_tap: 'card'        taps go to the header card (its own tap/hold actions run);
@@ -3913,12 +3918,14 @@ function stripCardHeaderCardKeys(m) {
   ['card_header_card', 'card_header_card_tap'].forEach(k => { if (!(k in keep)) delete m[k]; else m[k] = keep[k]; });
   return m;
 }
-// v2026.11.30.276 (EES-FEATURE-GAPS 9.3 / 9.5), same keys on the card (prefix card_) and sections:
+// v2026.12.05.277 (EES-FEATURE-GAPS 9.3 / 9.5), same keys on the card (prefix card_) and sections:
 //   title_suffix (template), title_suffix_color, title_suffix_size  — a smaller part right after
 //       the title ("Living Room TV  - Plex"); a rule's set_title_suffix replaces it
 //   title_right2 (template), title_right2_color, title_right2_size  — a second right-side line,
 //       stacked under title_right
-const TITLE_EXTRA_KEYS = ['title_suffix', 'title_suffix_color', 'title_suffix_size', 'title_right2', 'title_right2_color', 'title_right2_size'];
+// v277: title_suffix_weight (100-900; absent = 400) and title_suffix_gap (px between the title and
+//       the suffix; absent = 0.4em)
+const TITLE_EXTRA_KEYS = ['title_suffix', 'title_suffix_color', 'title_suffix_size', 'title_suffix_weight', 'title_suffix_gap', 'title_right2', 'title_right2_color', 'title_right2_size'];
 function titleExtraKeys(c, prefix = '') {
   c = c || {};
   const k = (n) => prefix + n;
@@ -3930,14 +3937,26 @@ function titleExtraKeys(c, prefix = '') {
     if (typeof col === 'string' && col.trim()) out[k(base + '_color')] = col.trim();
     const sz = optPx(c[k(base + '_size')], 48); if (sz !== null && sz >= 6) out[k(base + '_size')] = sz;
   });
+  const w = optNumber(c[k('title_suffix_weight')]);
+  if (w !== null && w >= 100 && w <= 900 && w !== 400) out[k('title_suffix_weight')] = Math.round(w / 100) * 100;
+  const g = optPx(c[k('title_suffix_gap')], 48); if (g !== null) out[k('title_suffix_gap')] = g;
   return out;
+}
+// v277: a section header can show an entity's picture (person.*, image.* …) on the left of its
+// name, in place of the section icon:  title_icon_source: entity_picture, title_icon_entity: <id>.
+// Size = the section's icon_size. Emitted only when set.
+function sectionPicKeys(s) {
+  s = s || {};
+  if (s.title_icon_source === 'entity_picture' && typeof s.title_icon_entity === 'string' && s.title_icon_entity.trim())
+    return { title_icon_source: 'entity_picture', title_icon_entity: s.title_icon_entity.trim() };
+  return {};
 }
 function stripTitleExtraKeys(m, prefix = '') {
   const keep = titleExtraKeys(m, prefix);
   TITLE_EXTRA_KEYS.map(n => prefix + n).forEach(k => { if (!(k in keep)) delete m[k]; else m[k] = keep[k]; });
   return m;
 }
-// v2026.11.30.276 (EES-FEATURE-GAPS 9.6 / 9.7), on the card title:
+// v2026.12.05.277 (EES-FEATURE-GAPS 9.6 / 9.7), on the card title:
 //   title_icon_source: entity_picture   draw an entity's picture instead of the mdi icon
 //   title_icon_entity                   whose picture (image.*, person.*, camera.* …)
 //   title_icon_ring / _ring_color       a ring around the picture (px; colour; a rule's
@@ -3984,7 +4003,7 @@ function stripTitleRightKeys(m, prefix = '') {
   TITLE_RIGHT_KEYS.map(n => prefix + n).forEach(k => { if (!(k in keep)) delete m[k]; else m[k] = keep[k]; });
   return m;
 }
-// ---- v2026.11.30.276: header template engine (EES-FEATURE-GAPS 9.1) --------------------------
+// ---- v2026.12.05.277: header template engine (EES-FEATURE-GAPS 9.1) --------------------------
 // One small, FIXED token language for every header text: card title, section names, right-side
 // text and the rules' set_right / set_title. No conditionals: those belong in Header Rules.
 //   {entity:ID}            state as HA formats it ("1.84 kW")
@@ -5450,6 +5469,8 @@ class SEEDCard extends HTMLElement {
         .seed-group-body {
           padding-left: 0;
           padding-right: 0;
+          padding-top: var(--sec-group-pad-v, 0);
+          padding-bottom: var(--sec-group-pad-v, var(--seed-pad));
           /* Gap between the group's stacked members. Honors the group's own
              card_gap (--sec-card-gap) when set, else the historical --seed-gap,
              so an untouched group is unchanged. */
@@ -6050,12 +6071,22 @@ class SEEDCard extends HTMLElement {
     ].join('');
     const secondaryHtml = hrs.secondaryText
       ? `<div class="seed-section-secondary">${escapeHtml(String(hrs.secondaryText))}</div>` : '';
-    return `
+    const picUrl = this._sectionPicUrl(section);
+    const picSize = `calc(${Number(section.icon_size) || 28}px * var(--seed-scale,1))`;
+    const leftPic = picUrl ? `<img class="ees-sec-pic" alt="" src="${escapeHtml(picUrl)}" style="width:${picSize};height:${picSize};border-radius:50%;object-fit:cover;flex-shrink:0;" />` : '';
+    return `${leftPic}
       <div class="seed-section-name"${nameStyle ? ` style="${nameStyle}"` : ''}>${this._titleTplHtml(section.name || '', section.id)}${this._titleSuffixHtml(section, '', section.id)}${titleCountHtml}${secondaryHtml}</div>
       ${this._titleRightHtml(section, '', section.id)}
       ${rightCountHtml}
-      <div class="seed-section-icon"${iconStyle ? ` style="${iconStyle}"` : ''}><ha-icon icon="${iconGlyph}"></ha-icon></div>
+      ${picUrl ? '' : `<div class="seed-section-icon"${iconStyle ? ` style="${iconStyle}"` : ''}><ha-icon icon="${iconGlyph}"></ha-icon></div>`}
     `;
+  }
+  // v277: a section header's entity picture ('' when unset or the entity has none: the icon shows)
+  _sectionPicUrl(section) {
+    if (!section || section.title_icon_source !== 'entity_picture' || !this._hass) return '';
+    const st = this._hass.states[section.title_icon_entity];
+    const u = st && st.attributes && st.attributes.entity_picture;
+    return typeof u === 'string' ? u : '';
   }
 
   // Render a GROUP section: a collapsible <details> whose body holds each child
@@ -6122,6 +6153,9 @@ class SEEDCard extends HTMLElement {
       // byte-stable.
       ...(optNumber(section.card_gap) !== null
         ? [`--sec-card-gap: calc(${optNumber(section.card_gap)}px * var(--seed-scale))`] : []),
+      // v277: its own variable, so member sections never inherit it as their body padding
+      ...(optNumber(section.body_pad_v) !== null
+        ? [`--sec-group-pad-v: calc(${optNumber(section.body_pad_v)}px * var(--seed-scale))`] : []),
     ].join('; ') + ';';
 
     let headerHtml;
@@ -6290,7 +6324,9 @@ class SEEDCard extends HTMLElement {
   _titleSuffixHtml(src, prefix, id) {
     if (!src || (!src[prefix + 'title_suffix'] && !this._rulesMayGiveSuffix(src, id))) return '';
     const txt = this._suffixText(src, prefix, id);
-    return `<span class="ees-title-suffix" data-ees-suffix="${escapeHtml(id)}" style="${this._styleFor(src, prefix, 'title_suffix', 'var(--seed-c-secondary)', 14)}${txt === null ? 'display:none;' : ''}">${escapeHtml(txt || '')}</span>`;
+    const w = optNumber(src[prefix + 'title_suffix_weight']), g = optNumber(src[prefix + 'title_suffix_gap']);
+    const extra = (w !== null ? `font-weight:${w};` : '') + (g !== null ? `margin-left:calc(${g}px * var(--seed-scale, 1));` : '');
+    return `<span class="ees-title-suffix" data-ees-suffix="${escapeHtml(id)}" style="${this._styleFor(src, prefix, 'title_suffix', 'var(--seed-c-secondary)', 14)}${extra}${txt === null ? 'display:none;' : ''}">${escapeHtml(txt || '')}</span>`;
   }
   _right2Html(src, prefix, id) {
     if (!src || !src[prefix + 'title_right2'] || src[prefix + 'title_right_show'] === false) return '';
@@ -8849,7 +8885,33 @@ class SEEDCardEditor extends HTMLElement {
           <label><span>Size:</span></label>
           <input type="range" class="ed-tr" ${d(k('title_suffix_size'))} min="8" max="32" step="1" value="${size ?? 14}" />
           <span class="seed-ed-slider-value">${size === null ? 'Default' : `${size}px`}</span>
-        </div>` : ''}`;
+        </div>
+        <div class="seed-ed-checkbox-row">
+          <span style="font-size:var(--ltek-fs-body); color:var(--ltek-c-label);">Weight:</span>
+          <select class="ed-tr" ${d(k('title_suffix_weight'))}>
+            ${[['', 'Normal'], ['500', 'Medium'], ['600', 'Semi-bold'], ['700', 'Bold']].map(([val, lab]) => `<option value="${val}" ${String(src[k('title_suffix_weight')] ?? '') === val ? 'selected' : ''}>${lab}</option>`).join('')}
+          </select>
+        </div>
+        <div class="seed-ed-slider-row">
+          <label><span>Gap before it:</span></label>
+          <input type="range" class="ed-tr" ${d(k('title_suffix_gap'))} min="0" max="32" step="1" value="${optNumber(src[k('title_suffix_gap')]) ?? 6}" />
+          <span class="seed-ed-slider-value">${optNumber(src[k('title_suffix_gap')]) === null ? 'Default' : `${optNumber(src[k('title_suffix_gap')])}px`}</span>
+        </div>` : ''}${sid ? this._edSectionPicRows(sid, src) : ''}`;
+  }
+  // v277: a section header's entity picture (left of the name, in place of the section icon)
+  _edSectionPicRows(sid, src) {
+    if (!src || src.type === 'activity_table') return '';
+    const on = src.title_icon_source === 'entity_picture';
+    return `
+        <div class="seed-ed-group-div">Header picture</div>
+        <span class="seed-ed-hint">Show an entity's picture (a person, an image entity) left of the name instead of the section icon. Its size is the section's icon size.</span>
+        <div class="seed-ed-checkbox-row">
+          <select class="ed-tr" data-tr-key="title_icon_source" data-section-id="${sid}">
+            <option value="" ${on ? '' : 'selected'}>The section icon</option>
+            <option value="entity_picture" ${on ? 'selected' : ''}>An entity's picture</option>
+          </select>
+          ${on ? `<input type="text" class="ed-tr" data-tr-key="title_icon_entity" data-section-id="${sid}" list="ees-all-entities" value="${escapeHtml(src.title_icon_entity || '')}" placeholder="person.robyn" style="flex:1 1 160px;min-width:140px;" />` : ''}
+        </div>`;
   }
   _edTitleRightRowsInner(sid = '') {
     const src = sid ? (this._findSectionDeep(sid) || {}) : this._config;
@@ -17997,7 +18059,7 @@ class SEEDCardEditor extends HTMLElement {
         const t = target(); if (!t) return;
         if (el.type === 'checkbox') { if (el.checked) delete t[key]; else t[key] = false; }
         else if (el.type === 'range') t[key] = Number(el.value);
-        else { const v = el.value; if (v.trim()) t[key] = v; else delete t[key]; }
+        else { const v = el.value; if (!v.trim()) delete t[key]; else t[key] = /_weight$/.test(key) ? Number(v) : v; }
         this._fireConfigChanged();
         if (el.type === 'text' || el.tagName === 'SELECT') { this._rendered = false; this.renderEditor(); }   // dependent rows appear
       });
