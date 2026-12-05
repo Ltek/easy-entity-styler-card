@@ -10,7 +10,7 @@
 //   Entity Tables with rule-based color / icons / sorting
 //    ... all in a super easy to use Visual Editor — YAML optional, never required
 //
-// Version: v2026.12.05.280
+// Version: v2026.12.05.281
 //
 // Author:  LTek
 // Card:    https://github.com/Ltek/easy-entity-styler-card
@@ -23,7 +23,7 @@ function debugLog(...args) {
   if (DEBUG) console.log('[easy-entity-styler-card]', ...args);
 }
 
-const BUILD_NUMBER = 'v2026.12.05.280';
+const BUILD_NUMBER = 'v2026.12.05.281';
 
 const DOMAIN_ICONS = {
   switch: 'mdi:toggle-switch-outline',
@@ -233,7 +233,7 @@ const SEED_STYLE_GROUPS = {
   row_visuals: ['row_visuals_mode', 'row_indent', 'row_border_enabled', 'row_border_width', 'row_border_radius', 'row_border_top', 'row_border_bottom', 'row_border_left', 'row_border_right', 'row_border_corners', 'row_border_color'],
   // header_pad_v is OPTIONAL (absent = inherit the card default), so the reset
   // handler deletes it rather than assigning — see the [data-reset-group] click.
-  header: ['icon', 'icon_color', 'icon_size', 'title_color', 'title_font_size', 'title_font_weight', 'title_font_style', 'title_indent', 'header_pad_v'],
+  header: ['icon', 'icon_color', 'icon_size', 'title_color', 'title_font_size', 'title_font_weight', 'title_font_style', 'title_indent', 'title_indent_right', 'header_pad_v'],
   entity_row: ['entity_icon_color', 'entity_icon_size', 'entity_text_color', 'entity_font_size', 'entity_font_weight', 'entity_font_style'],
   chip: ['chip_bg', 'chip_border_color', 'chip_text_color', 'chip_scale', 'chip_show_icon', 'chip_icon_source', 'chip_show_name', 'chip_hide_state', 'chip_hide_off', 'chip_hide_unknown', 'chip_hide_unavailable', 'chip_layout', 'chip_shape', 'chip_radius'],
   chip_actions: ['chip_tap_action', 'chip_hold_action'],
@@ -1777,7 +1777,7 @@ function _migrateLegacyFrameLibrary(hass, scope, st, onChange) {
 // callback (the `subscribed` guard returns early afterwards), so whichever consumer — card or editor —
 // registered second was never told the library changed. Symptom: editing a style did not refresh the
 // card beside it. Tolerates a missing set so any call site is safe.
-// v2026.12.05.280: _LIB_REV counts library updates, so a card taken off the page (and therefore
+// v2026.12.05.281: _LIB_REV counts library updates, so a card taken off the page (and therefore
 // no longer listening) can tell on its return whether it missed one.
 let _LIB_REV = 0;
 function _notifyLibListeners(st) {
@@ -2925,6 +2925,8 @@ function normalizeGroupSection(s) {
     title_font_weight: s.title_font_weight || 600,
     title_font_style: s.title_font_style || 'normal',
     title_indent: s.title_indent ?? 0,
+    // v281: right-side header indent (px); emitted only when set
+    ...(optNumber(s.title_indent_right) ? { title_indent_right: Math.max(0, Math.min(48, optNumber(s.title_indent_right))) } : {}),
     ...(optNumber(s.header_pad_v) !== null ? { header_pad_v: optNumber(s.header_pad_v) } : {}),
     ...sectionPopupKeys(s),
     ...titleRightKeys(s),
@@ -2972,6 +2974,8 @@ function normalizeCardsSection(s) {
     title_font_weight: s.title_font_weight || 600,
     title_font_style: s.title_font_style || 'normal',
     title_indent: s.title_indent ?? 0,
+    // v281: right-side header indent (px); emitted only when set
+    ...(optNumber(s.title_indent_right) ? { title_indent_right: Math.max(0, Math.min(48, optNumber(s.title_indent_right))) } : {}),
     // Same optional-numeric contract as every other section type: key-absent
     // inherits the card's `section_header_pad_v` (see the .seed-summary chain).
     ...(optNumber(s.header_pad_v) !== null ? { header_pad_v: optNumber(s.header_pad_v) } : {}),
@@ -3024,6 +3028,8 @@ function normalizeSection(s) {
     title_font_style: s.title_font_style || 'normal',
     // Left indent of the section header row (px).
     title_indent: s.title_indent ?? 0,
+    // v281: right-side header indent (px); emitted only when set
+    ...(optNumber(s.title_indent_right) ? { title_indent_right: Math.max(0, Math.min(48, optNumber(s.title_indent_right))) } : {}),
     // Vertical padding of the section header band (px, pre-scale). Key-absent =
     // inherit the card's `section_header_pad_v`, then the historical 8px; an
     // explicit 0 is a real value (a flush header), hence optNumber + a
@@ -3757,7 +3763,7 @@ function dividerLineHtml(section, cfg) {
 // Main Card
 // ============================================================================
 
-// v2026.12.05.280: card-level links to one section.
+// v2026.12.05.281: card-level links to one section.
 //   card_count_section       -> the card title shows that section's live count ("Title - 3")
 //   card_expand_when_section -> a collapsible card opens when that section has entities
 //   card_expand_mode         -> 'load' (default): decided when the card renders, a manual collapse
@@ -3798,7 +3804,7 @@ function normalizeCardActive(a) {
 }
 // The spreads above copy the raw keys through `...config`; drop anything cardSectionLinkKeys
 // declined (blank ids, a mode without a section, the default mode).
-// v2026.12.05.280: a collapsible card can open its body in a POP-UP instead of expanding in place
+// v2026.12.05.281: a collapsible card can open its body in a POP-UP instead of expanding in place
 // (a card near the bottom of the screen otherwise expands off it).
 //   card_open_mode: 'popup'             absent = expand in place (unchanged behaviour)
 //   card_popup_trigger: 'icon'          absent = tapping the header opens it; 'icon' = a header
@@ -3831,7 +3837,7 @@ function cardPopupKeys(c) {
   const blur = int(c.card_popup_blur, 0, 30); if (blur !== null) out.card_popup_blur = blur;
   return out;
 }
-// v2026.12.05.280: per-SECTION pop-up. A collapsible section with its title row shown can open
+// v2026.12.05.281: per-SECTION pop-up. A collapsible section with its title row shown can open
 // its body in a pop-up from its own header, instead of expanding in place. Same options as the
 // card-level pop-up, prefixed `popup_` on the section:
 //   open_mode: 'popup' · popup_size: small|large|full · popup_title: false ·
@@ -3851,7 +3857,7 @@ function sectionPopupKeys(s) {
   const blur = int(s.popup_blur, 0, 30); if (blur !== null) out.popup_blur = blur;
   return out;
 }
-// v2026.12.05.280: card title bar spacing + chevron look (EES-FEATURE-GAPS items 1 and 4).
+// v2026.12.05.281: card title bar spacing + chevron look (EES-FEATURE-GAPS items 1 and 4).
 //   card_title_pad_v / card_title_pad_left / card_title_pad_right   px; absent = 0 / 22 / 16 (v275)
 //   card_title_icon_gap                                             px; absent = 14 (v275)
 //   card_title_height                                               px; absent = 60 (v275)
@@ -3882,7 +3888,7 @@ function cardTitleBarKeys(c) {
   if (typeof c.card_chevron_color === 'string' && c.card_chevron_color.trim()) out.card_chevron_color = c.card_chevron_color.trim();
   return out;
 }
-// v2026.12.05.280 (EES-FEATURE-GAPS 3b): text on the RIGHT of a header, for the card title and
+// v2026.12.05.281 (EES-FEATURE-GAPS 3b): text on the RIGHT of a header, for the card title and
 // every section header alike. Same four keys at both levels (card ones prefixed `card_`):
 //   title_right        template; {entity:ID} = HA-formatted state ("1.84 kW"),
 //                      {entity:ID:attr} = HA-formatted attribute, {entity:ID:raw} = the bare state
@@ -3904,7 +3910,7 @@ function titleRightKeys(c, prefix = '') {
   const sz = optPx(c[k('title_right_size')], 48); if (sz !== null && sz >= 6) out[k('title_right_size')] = sz;
   return out;
 }
-// v2026.12.05.280 (EES-FEATURE-GAPS item 9, Option A): any card as the card's title bar, like
+// v2026.12.05.281 (EES-FEATURE-GAPS item 9, Option A): any card as the card's title bar, like
 // expander-card's `title-card`.
 //   card_header_card: { type: …, … }   that card's own config, verbatim
 //   card_header_card_tap: 'card'        taps go to the header card (its own tap/hold actions run);
@@ -3922,7 +3928,7 @@ function stripCardHeaderCardKeys(m) {
   ['card_header_card', 'card_header_card_tap'].forEach(k => { if (!(k in keep)) delete m[k]; else m[k] = keep[k]; });
   return m;
 }
-// v2026.12.05.280 (EES-FEATURE-GAPS 9.3 / 9.5), same keys on the card (prefix card_) and sections:
+// v2026.12.05.281 (EES-FEATURE-GAPS 9.3 / 9.5), same keys on the card (prefix card_) and sections:
 //   title_suffix (template), title_suffix_color, title_suffix_size  — a smaller part right after
 //       the title ("Living Room TV  - Plex"); a rule's set_title_suffix replaces it
 //   title_right2 (template), title_right2_color, title_right2_size  — a second right-side line,
@@ -3960,7 +3966,7 @@ function stripTitleExtraKeys(m, prefix = '') {
   TITLE_EXTRA_KEYS.map(n => prefix + n).forEach(k => { if (!(k in keep)) delete m[k]; else m[k] = keep[k]; });
   return m;
 }
-// v2026.12.05.280 (EES-FEATURE-GAPS 9.6 / 9.7), on the card title:
+// v2026.12.05.281 (EES-FEATURE-GAPS 9.6 / 9.7), on the card title:
 //   title_icon_source: entity_picture   draw an entity's picture instead of the mdi icon
 //   title_icon_entity                   whose picture (image.*, person.*, camera.* …)
 //   title_icon_ring / _ring_color       a ring around the picture (px; colour; a rule's
@@ -4007,7 +4013,7 @@ function stripTitleRightKeys(m, prefix = '') {
   TITLE_RIGHT_KEYS.map(n => prefix + n).forEach(k => { if (!(k in keep)) delete m[k]; else m[k] = keep[k]; });
   return m;
 }
-// ---- v2026.12.05.280: header template engine (EES-FEATURE-GAPS 9.1) --------------------------
+// ---- v2026.12.05.281: header template engine (EES-FEATURE-GAPS 9.1) --------------------------
 // One small, FIXED token language for every header text: card title, section names, right-side
 // text and the rules' set_right / set_title. No conditionals: those belong in Header Rules.
 //   {entity:ID}            state as HA formats it ("1.84 kW")
@@ -5375,6 +5381,7 @@ class SEEDCard extends HTMLElement {
              unadjustable contributor to the gap above a section title. */
           padding: var(--sec-header-pad-v, var(--seed-header-pad-v, var(--seed-pad))) calc(var(--seed-pad) * 1.5);
           padding-left: calc(var(--seed-pad) * 1.5 + var(--sec-title-indent, 0px));
+          padding-right: calc(var(--seed-pad) * 1.5 + var(--sec-title-indent-r, 0px));
         }
         .seed-summary::-webkit-details-marker { display: none; }
         .seed-summary::marker { content: ""; }
@@ -5945,6 +5952,7 @@ class SEEDCard extends HTMLElement {
         `--sec-title-weight: ${section.title_font_weight || 600}`,
         `--sec-title-style: ${section.title_font_style || 'normal'}`,
         `--sec-title-indent: ${section.title_indent ?? 0}px`,
+        ...(section.title_indent_right ? [`--sec-title-indent-r: ${section.title_indent_right}px`] : []),
         // Header band height. Emitted ONLY when the section set it, so an
         // untouched section leaves .seed-summary on its var() fallback
         // (var(--seed-pad)) and its markup is byte-identical to v221.
@@ -6167,6 +6175,7 @@ class SEEDCard extends HTMLElement {
       `--sec-title-weight: ${headSrc.title_font_weight || 600}`,
       `--sec-title-style: ${headSrc.title_font_style || 'normal'}`,
       `--sec-title-indent: ${headSrc.title_indent ?? 0}px`,
+      ...(headSrc.title_indent_right ? [`--sec-title-indent-r: ${headSrc.title_indent_right}px`] : []),
       ...(optNumber(section.header_pad_v) !== null
         ? [`--sec-header-pad-v: calc(${optNumber(section.header_pad_v)}px * var(--seed-scale))`] : []),
       // Member gap: emitted only when the group set card_gap, so .seed-group-body
@@ -10838,6 +10847,7 @@ class SEEDCardEditor extends HTMLElement {
               <input type="range" class="ed-section-title-indent" data-section-id="${sid}" min="0" max="48" step="2" value="${section.title_indent ?? 0}" />
               <span class="seed-ed-slider-value ed-section-title-indent-value" data-section-id="${sid}">${section.title_indent ?? 0}px</span>
             </div>
+              ${this._edOptPx('title_indent_right', 'Right indent', 0, 48, sid)}
             <div class="seed-ed-checkbox-row">
               <input type="checkbox" class="ed-section-header-pad-override" data-section-id="${sid}" ${optNumber(section.header_pad_v) !== null ? 'checked' : ''} />
               <label>Override header padding (top/bottom)</label>
@@ -12561,6 +12571,7 @@ class SEEDCardEditor extends HTMLElement {
             <label>Icon<input type="text" class="at-input" data-at-sid="${sid}" data-at-path="title_row.icon" value="${escapeHtml(tr.icon || '')}" placeholder="mdi:..." style="width:130px;" /></label>
           </div>
           ${this._atSlider(sid, 'title_indent', 'Header indent (px)', section.title_indent ?? 0, 0, 48, 2, 'None')}
+          ${this._atSlider(sid, 'title_indent_right', 'Header right indent (px)', section.title_indent_right ?? 0, 0, 48, 2, 'None')}
           <div class="seed-ed-checkbox-row">
             <label><input type="checkbox" class="at-check at-structural" data-at-sid="${sid}" data-at-path="header_pad_v" data-at-optnum="8" ${optNumber(section.header_pad_v) !== null ? 'checked' : ''}/> Override the header padding for this section</label>
           </div>
@@ -15009,6 +15020,7 @@ class SEEDCardEditor extends HTMLElement {
                 <input type="range" class="ed-section-title-indent" data-section-id="${section.id}" min="0" max="48" step="2" value="${section.title_indent ?? 0}" />
                 <span class="seed-ed-slider-value ed-section-title-indent-value" data-section-id="${section.id}">${section.title_indent ?? 0}px</span>
               </div>
+              ${this._edOptPx('title_indent_right', 'Right indent', 0, 48, section.id)}
               <div class="seed-ed-checkbox-row">
                 <input type="checkbox" class="ed-section-header-pad-override" data-section-id="${section.id}" ${optNumber(section.header_pad_v) !== null ? 'checked' : ''} />
                 <label>Override header padding (top/bottom)</label>

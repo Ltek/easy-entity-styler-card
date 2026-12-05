@@ -5,6 +5,12 @@ resets. Newest first.
 
 ---
 
+## v2026.12.05.281
+
+- **Section header right indent.** `title_indent_right` (editor: *Right indent* next to the header
+  indent; *Header right indent* on tables) moves a section header's right-side content in from the
+  card edge, matching `title_indent` on the left.
+
 ## v2026.12.05.280
 
 - **Entity Table body padding.** A table section now honours `body_pad_v` (top / bottom padding of
