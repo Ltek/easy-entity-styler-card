@@ -5,6 +5,12 @@ resets. Newest first.
 
 ---
 
+## v2026.12.05.280
+
+- **Entity Table body padding.** A table section now honours `body_pad_v` (top / bottom padding of
+  the table body; absent = the old 0 top / 8px bottom). With 0, tables stacked in a Group with no gap
+  read as one table.
+
 ## v2026.12.05.279
 
 - **Entity Table right indent.** `row_style.indent_right` (editor: *Right indent (px)*, next to
