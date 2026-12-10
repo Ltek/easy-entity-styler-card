@@ -5,6 +5,11 @@ resets. Newest first.
 
 ---
 
+## v2026.12.10.283
+
+- **Rounding lists of numbers.** A table value's *round1* / *int* transform now rounds each number in
+  a list attribute, e.g. `hs_color` `[219.048, 49.412]` shows as `219,49` with *int*.
+
 ## v2026.12.05.282
 
 - **Recency window by last updated.** An Entity Table's *Only show rows changed within…* window can be
