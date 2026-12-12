@@ -1,16 +1,22 @@
-# Easy Entity Styler Card
+<h1 align="center">Easy Entity Styler Card (Ltek)</h1>
 
-A highly customizable Home Assistant Dashboard card that organizes and displays your entities cleanly while giving you full control over the look and behavior of your entity cards. Bonus: far easier and far better performance than card-mod.
+<p align="center">
+  <img src="brand/icon.png" alt="Easy Entity Styler Card" width="128">
+</p>
+
+<p align="center">
+  <strong>Organize and style your entities, with far better performance than card-mod</strong><br>
+  A highly customizable Dashboard card that organizes and displays your entities cleanly, with full control over the look and behavior of your entity cards.<br>
+  <a href="CHANGELOG.md">Version history</a>
+</p>
+
+<p align="center">
+  <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=Ltek&repository=easy-entity-styler-card&category=plugin"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open your Home Assistant instance and open this repository in HACS."></a>
+</p>
 
 * **Hundreds of styling options** — card-wide, per section, and per entity
 * **Reusable rule sets, shared style libraries, and rich entity tables**
 * **Everything in a visual editor** — YAML optional, never required
-
-https://github.com/Ltek/easy-entity-styler-card
-
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Ltek&repository=easy-entity-styler-card&category=plugin)
-
-Version history: [CHANGELOG.md](CHANGELOG.md)
 
 ---
 
@@ -140,6 +146,7 @@ then install and hard-refresh.
 ```
 easy-entity-styler-card.js      the card (fixed filename; the version is inside the file)
 hacs.json                       tells HACS which file to install
+brand/                          the card's icon and logo
 README.md                       this file
 CHANGELOG.md                    version history
 ACTIVITY_TABLE_DESIGN.md        Entity Table subsystem design notes
