@@ -5,6 +5,12 @@ resets. Newest first.
 
 ---
 
+## v2026.12.17.284
+
+- **Section header icon on the left.** `icon_position: left` (editor: *Header icon position*) puts a
+  List / Cards / Group section's icon before its name. A left icon is a label, so it no longer turns
+  180° when the section opens (the right-side icon still does, like a chevron).
+
 ## v2026.12.10.283
 
 - **Rounding lists of numbers.** A table value's *round1* / *int* transform now rounds each number in
