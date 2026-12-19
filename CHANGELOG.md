@@ -5,6 +5,13 @@ resets. Newest first.
 
 ---
 
+## v2026.12.19.285
+
+- **Actions on a rule set's entities.** A *call-service* action (title buttons, chips, rows) can take
+  `target_rule_set: <rule set id>`: the service is sent to that rule set's members at that moment
+  (as `entity_id`), and nothing is sent when it has none. E.g. a title button held 3 s runs
+  `cover.close_cover` on the shades the card counts as open.
+
 ## v2026.12.17.284
 
 - **Section header icon on the left.** `icon_position: left` (editor: *Header icon position*) puts a
